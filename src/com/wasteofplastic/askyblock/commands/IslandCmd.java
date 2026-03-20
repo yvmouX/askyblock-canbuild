@@ -1046,20 +1046,28 @@ public class IslandCmd implements CommandExecutor, TabCompleter {
         case 0:
             // New island
             if (plugin.getPlayers().getIslandLocation(playerUUID) == null && !plugin.getPlayers().inTeam(playerUUID)) {
-                // Check if the max number of islands is made already
-                if (Settings.maxIslands > 0 && plugin.getGrid().getIslandCount() > Settings.maxIslands) {
-                    Util.sendMessage(player, ChatColor.RED + plugin.myLocale(player.getUniqueId()).errorMaxIslands);
+                if (Settings.mysqlEnabled) {
+                    plugin.getServer().getScheduler().runTaskAsynchronously(plugin, new Runnable() {
+                        @Override
+                        public void run() {
+                            final String server = plugin.getMySQLManager().getPlayerServer(playerUUID);
+                            plugin.getServer().getScheduler().runTask(plugin, new Runnable() {
+                                @Override
+                                public void run() {
+                                    if (server != null && !server.equals(Settings.mysqlServerName)) {
+                                        Util.sendMessage(player, ChatColor.RED + "你已经在服务器 " + server + " 拥有了一个空岛，无法在此服务器再次创建！");
+                                        return;
+                                    }
+                                    continueIslandCreation(player, playerUUID);
+                                }
+                            });
+                        }
+                    });
+                    return true;
+                } else {
+                    continueIslandCreation(player, playerUUID);
                     return true;
                 }
-                // Check if player has resets left
-                if (plugin.getPlayers().getResetsLeft(playerUUID) == 0) {
-                    Util.sendMessage(player, ChatColor.RED + plugin.myLocale(player.getUniqueId()).islandResetNoMore);
-                    return true;
-                }
-                // Create new island for player
-                Util.sendMessage(player, ChatColor.GREEN + plugin.myLocale(player.getUniqueId()).islandnew);
-                chooseIsland(player);
-                return true;
             } else {
                 // Island command
                 // Check if this should open the Control Panel or not
@@ -3193,6 +3201,22 @@ public class IslandCmd implements CommandExecutor, TabCompleter {
                 Util.sendMessage(warpOwner, plugin.myLocale(foundWarp).warpsPlayerWarped.replace("[name]", player.getName()));
             }
         }
+    }
+
+    private void continueIslandCreation(final Player player, final UUID playerUUID) {
+        // Check if the max number of islands is made already
+        if (Settings.maxIslands > 0 && plugin.getGrid().getIslandCount() > Settings.maxIslands) {
+            Util.sendMessage(player, ChatColor.RED + plugin.myLocale(player.getUniqueId()).errorMaxIslands);
+            return;
+        }
+        // Check if player has resets left
+        if (plugin.getPlayers().getResetsLeft(playerUUID) == 0) {
+            Util.sendMessage(player, ChatColor.RED + plugin.myLocale(player.getUniqueId()).islandResetNoMore);
+            return;
+        }
+        // Create new island for player
+        Util.sendMessage(player, ChatColor.GREEN + plugin.myLocale(player.getUniqueId()).islandnew);
+        chooseIsland(player);
     }
 
     /**

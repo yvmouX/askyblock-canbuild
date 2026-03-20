@@ -288,4 +288,12 @@ public class Settings {
     public static boolean saveEntities;
     public static boolean coopsCanCreateWarps;
     public static boolean deleteProtectedOnly;
+
+    public static boolean mysqlEnabled;
+    public static String mysqlServerName;
+    public static String mysqlHost;
+    public static int mysqlPort;
+    public static String mysqlDatabase;
+    public static String mysqlUsername;
+    public static String mysqlPassword;
 }

@@ -143,6 +143,8 @@ public class ASkyBlock extends JavaPlugin {
     private HeadGetter headGetter;
     private EntityLimits entityLimits;
 
+    private MySQLManager mysqlManager;
+
     /**
      * Returns the World object for the island world named in config.yml.
      * If the world does not exist then it is created.
@@ -221,6 +223,13 @@ public class ASkyBlock extends JavaPlugin {
         return plugin;
     }
 
+    /**
+     * @return MySQLManager instance
+     */
+    public MySQLManager getMySQLManager() {
+        return mysqlManager;
+    }
+
     /*
      * (non-Javadoc)
      * @see org.bukkit.plugin.java.JavaPlugin#onDisable()
@@ -258,6 +267,10 @@ public class ASkyBlock extends JavaPlugin {
             // Save entitiy limits
             if (entityLimits != null) {
                 entityLimits.disable();
+            }
+
+            if (mysqlManager != null) {
+                mysqlManager.close();
             }
         } catch (final Exception e) {
             getLogger().severe("Something went wrong saving files!");
@@ -327,6 +340,11 @@ public class ASkyBlock extends JavaPlugin {
             getLogger().warning("Could not set up economy! - Running without an economy.");
             Settings.useEconomy = false;
         }
+
+        // Initialize MySQL Manager
+        plugin.getLogger().info("MySQL Connecting!");
+        mysqlManager = new MySQLManager(this);
+
         if (!VaultHelper.setupPermissions()) {
             getLogger().severe("Cannot link with Vault for permissions! Disabling plugin!");
             getServer().getPluginManager().disablePlugin(this);

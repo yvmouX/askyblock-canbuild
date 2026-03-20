@@ -931,6 +931,17 @@ public class PluginConfig {
         } else {
             plugin.getLogger().severe("No block values in blockvalues.yml! All island levels will be zero!");
         }
+
+        Settings.mysqlEnabled = plugin.getConfig().getBoolean("mysql.enabled", false);
+        Settings.mysqlServerName = plugin.getConfig().getString("mysql.servername", "skyblock_1");
+        Settings.mysqlHost = plugin.getConfig().getString("mysql.host", "127.0.0.1");
+        Settings.mysqlPort = plugin.getConfig().getInt("mysql.port", 3306);
+        Settings.mysqlDatabase = plugin.getConfig().getString("mysql.database", "askyblock_global");
+        Settings.mysqlUsername = plugin.getConfig().getString("mysql.username", "root");
+        Settings.mysqlPassword = plugin.getConfig().getString("mysql.password", "password");
+
+        plugin.getLogger().info("[MySQL] Configuration loaded - enabled: " + Settings.mysqlEnabled + ", host: " + Settings.mysqlHost + ":" + Settings.mysqlPort);
+
         // All done
         return true;
     }

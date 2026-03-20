@@ -674,6 +674,17 @@ general:
    # plugin config has been updated. If a new config is detected, it will be
    # auto-saved to config.new.yml.
    version: ${version}
+
+  # MySQL 跨服岛屿追踪
+  # 如果你有多台 ASkyBlock 服务器，并希望限制玩家在所有服务器中只能拥有 1 座岛屿。
+mysql:
+  enabled: true
+  servername: "skyblock_1"
+  host: "127.0.0.1"
+  port: 3306
+  database: "askyblock_global"
+  username: "root"
+  password: "password"
    
 # Protection settings
 protection:
